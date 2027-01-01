@@ -6,28 +6,42 @@
   <title>Quản lý lớp dạy học</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 16px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 14px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px; }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    h1 { margin: 0; font-size: 22px; color: #4f46e5; }
-    .sub { margin: 4px 0 0; font-size: 13px; color: #64748b; }
-    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    h1 { margin: 0; font-size: 21px; color: #4f46e5; }
+    .sub { margin: 3px 0 0; font-size: 13px; color: #64748b; }
+    .btn { border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .btn:active { transform: scale(0.98); }
     .btn-primary { background: #4f46e5; color: #fff; }
     .btn-success { background: #059669; color: #fff; }
+    .btn-amber { background: #fef3c7; color: #b45309; }
     .btn-light { background: #e2e8f0; color: #334155; }
     .btn-danger { background: #fee2e2; color: #dc2626; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .stat-num { font-size: 24px; font-weight: 700; margin-top: 4px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .filter-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #eef2ff; border: 1px solid #c7d2fe; }
+    select, input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-num { font-size: 23px; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .badge { display: inline-block; background: #eef2ff; color: #4f46e5; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-    .session-box { background: #f8fafc; padding: 10px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-size: 14px; }
-    .actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; gap: 8px; flex-wrap: wrap; }
+    .session-box { background: #f8fafc; padding: 12px; border-radius: 12px; margin: 12px 0; border: 1px solid #f1f5f9; }
+    /* Lịch mini theo tháng */
+    .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; text-align: center; }
+    .cal-head { font-size: 10px; font-weight: 700; color: #94a3b8; padding-bottom: 2px; }
+    .cal-day { font-size: 11px; padding: 5px 0; border-radius: 6px; background: #fff; color: #64748b; border: 1px solid #e2e8f0; user-select: none; }
+    .cal-day.attended { background: #4f46e5; color: #fff; font-weight: 700; border-color: #4f46e5; }
+    .cal-day.clickable { cursor: pointer; }
+    .cal-day.clickable:hover { border-color: #4f46e5; }
+    .cal-empty { background: transparent; border: none; }
+    .date-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .date-chip { background: #e0e7ff; color: #3730a3; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+    .actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; gap: 6px; flex-wrap: wrap; }
     .hidden { display: none !important; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
-    .modal-box { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 400px; }
-    input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; margin: 6px 0 12px; font-size: 14px; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 22px; width: 100%; max-width: 410px; max-height: 90vh; overflow-y: auto; }
+    .modal-box input { width: 100%; margin: 5px 0 12px; }
     label { font-size: 12px; font-weight: 600; color: #475569; }
     .row-btns { display: flex; gap: 8px; margin-top: 8px; }
     .row-btns .btn { flex: 1; }
@@ -46,20 +60,31 @@
       </div>
     </div>
 
+    <!-- Thanh chọn tháng đối chiếu -->
+    <div class="card filter-bar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong style="font-size:14px; color:#3730a3;">🗓 Xem lịch học tháng:</strong>
+        <select id="monthSelect" onchange="render()"></select>
+      </div>
+      <span id="teacherHint" class="hidden" style="font-size:12px; color:#4f46e5; font-weight:600;">
+        💡 Mẹo: Bấm trực tiếp vào số ngày trên lịch để tích/bỏ điểm danh!
+      </span>
+    </div>
+
     <div class="stats">
       <div class="card" style="margin:0;">
         <div class="sub">Tổng số học sinh</div>
         <div id="totalStudents" class="stat-num">0</div>
       </div>
       <div class="card" style="margin:0;">
-        <div class="sub">Tổng học phí tạm tính</div>
+        <div id="moneyLabel" class="sub">Tổng học phí tháng đang chọn</div>
         <div id="totalMoney" class="stat-num" style="color:#059669;">0 ₫</div>
       </div>
     </div>
 
-    <div id="teacherBar" class="hidden" style="margin-bottom:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+    <div id="teacherBar" class="hidden" style="margin-bottom:14px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
       <button class="btn btn-success" onclick="openAdd()">＋ Thêm học sinh mới</button>
-      <input id="searchBox" oninput="render()" placeholder="🔍 Tìm tên học sinh..." style="margin:0; max-width:240px;">
+      <input id="searchBox" oninput="render()" placeholder="🔍 Tìm tên học sinh..." style="max-width:240px;">
     </div>
 
     <div id="list" class="grid">Đang tải dữ liệu...</div>
@@ -87,10 +112,10 @@
       <input type="text" id="fName" placeholder="VD: Nguyễn Văn A">
       <label>Lớp / Môn</label>
       <input type="text" id="fClass" placeholder="VD: Lớp 9A">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div><label>Số buổi đã học</label><input type="number" id="fSessions" value="0"></div>
-        <div><label>Học phí / buổi (VNĐ)</label><input type="number" id="fPrice" value="150000"></div>
-      </div>
+      <label>Học phí / buổi (VNĐ)</label>
+      <input type="number" id="fPrice" value="150000">
+      <label>Danh sách ngày đã học (dd/MM/yyyy, cách nhau dấu phẩy)</label>
+      <input type="text" id="fHistory" placeholder="VD: 01/01/2027, 04/01/2027">
       <label>Link tài liệu / bài tập</label>
       <input type="url" id="fLink" placeholder="https://google.com...">
       <label>Ghi chú lịch học</label>
@@ -103,8 +128,7 @@
   </div>
 
   <script>
-    // DÁN ĐÚNG LINK WEB APP URL (KẾT THÚC BẰNG /exec) VÀO GIỮA 2 DẤU NHÁY ĐƠN DƯỚI ĐÂY:
-    const API_URL = 'https://script.google.com/macros/s/AKfycbymtvPnkqWO_41gnPuBwcbedhZUbrHKKkqII08XOzU9Kr63IEfgrmaLgiGk9bIypI5J/exec';
+    const API_URL = 'https://google.com';
 
     let students = [];
     let pin = '';
@@ -112,6 +136,49 @@
     const show = id => document.getElementById(id).classList.remove('hidden');
     const hide = id => document.getElementById(id).classList.add('hidden');
     const vnd = n => (Number(n) || 0).toLocaleString('vi-VN') + ' ₫';
+
+    function initMonths() {
+      const sel = document.getElementById('monthSelect');
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const val = `${String(m).padStart(2, '0')}/${curY}`;
+        const selected = m === curM ? 'selected' : '';
+        html += `<option value="${val}" ${selected}>Tháng ${m}/${curY}</option>`;
+      }
+      html += `<option value="ALL">Tất cả các tháng</option>`;
+      sel.innerHTML = html;
+    }
+
+    function parseDates(raw) {
+      return String(raw || '').split(',').map(s => s.trim()).filter(Boolean).map(d => {
+        const parts = d.split('/');
+        if (parts.length === 2) return `${parts[0].padStart(2,'0')}/${parts[1].padStart(2,'0')}/${new Date().getFullYear()}`;
+        if (parts.length === 3) return `${parts[0].padStart(2,'0')}/${parts[1].padStart(2,'0')}/${parts[2]}`;
+        return d;
+      });
+    }
+
+    function buildMiniCalendar(studentId, monthYear, attendedSet) {
+      const [mm, yyyy] = monthYear.split('/').map(Number);
+      const firstDay = new Date(yyyy, mm - 1, 1).getDay(); // 0=CN
+      const startOffset = firstDay === 0 ? 6 : firstDay - 1; // T2 đầu tuần
+      const daysInMonth = new Date(yyyy, mm, 0).getDate();
+
+      const heads = ['T2','T3','T4','T5','T6','T7','CN'].map(h => `<div class="cal-head">${h}</div>`).join('');
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += `<div class="cal-day cal-empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const fullDate = `${String(d).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yyyy}`;
+        const isAttended = attendedSet.has(fullDate);
+        const clickAttr = pin ? `onclick="toggleDay('${studentId}', '${fullDate}')"` : '';
+        cells += `<div class="cal-day ${isAttended ? 'attended' : ''} ${pin ? 'clickable' : ''}" ${clickAttr} title="${fullDate}">${d}</div>`;
+      }
+      return `<div class="mini-cal">${heads}${cells}</div>`;
+    }
 
     async function loadData() {
       const box = document.getElementById('list');
@@ -123,24 +190,42 @@
         students = json.data || [];
         render();
       } catch (e) {
-        box.innerHTML = `<div class="card" style="color:#dc2626;">⚠️ Lỗi kết nối: ${e.message}. Hãy kiểm tra lại đường link API_URL!</div>`;
+        box.innerHTML = `<div class="card" style="color:#dc2626;">⚠️ Lỗi kết nối: ${e.message}</div>`;
       }
     }
 
     function render() {
       const q = (document.getElementById('searchBox')?.value || '').toLowerCase();
+      const selectedMonth = document.getElementById('monthSelect').value;
       const arr = students.filter(s => String(s.TenHocSinh || '').toLowerCase().includes(q));
-      document.getElementById('totalStudents').textContent = arr.length;
-      document.getElementById('totalMoney').textContent = vnd(arr.reduce((t, s) => t + (Number(s.SoBuoi)||0)*(Number(s.DonGia)||0), 0));
 
+      document.getElementById('totalStudents').textContent = arr.length;
+      document.getElementById('moneyLabel').textContent = selectedMonth === 'ALL'
+        ? 'Tổng học phí toàn bộ'
+        : `Tổng học phí Tháng ${selectedMonth}`;
+
+      let grandTotal = 0;
       const box = document.getElementById('list');
+
       if (!arr.length) {
         box.innerHTML = '<div class="card sub">Chưa có học sinh nào. Bấm "Chế độ Giáo viên" (PIN: 1234) để thêm!</div>';
+        document.getElementById('totalMoney').textContent = '0 ₫';
         return;
       }
 
       box.innerHTML = arr.map(s => {
-        const total = (Number(s.SoBuoi)||0) * (Number(s.DonGia)||0);
+        const allDates = parseDates(s.LichSuNgay);
+        const monthDates = selectedMonth === 'ALL'
+          ? allDates
+          : allDates.filter(d => d.endsWith('/' + selectedMonth));
+
+        const count = (selectedMonth === 'ALL' && allDates.length === 0) ? (Number(s.SoBuoi) || 0) : monthDates.length;
+        const price = Number(s.DonGia) || 0;
+        const total = count * price;
+        grandTotal += total;
+
+        const attendedSet = new Set(monthDates);
+
         return `
           <div class="card" style="margin:0;">
             <div style="display:flex; justify-content:space-between; align-items:start;">
@@ -150,26 +235,69 @@
                 <div class="sub">${s.GhiChu || ''}</div>
               </div>
               <div style="text-align:right;">
-                <div class="sub">Thành tiền</div>
-                <strong style="color:#059669; font-size:16px;">${vnd(total)}</strong>
+                <div class="sub">${selectedMonth === 'ALL' ? 'Tổng tiền' : 'Tiền T' + selectedMonth.split('/')[0]}</div>
+                <strong style="color:#059669; font-size:17px;">${vnd(total)}</strong>
               </div>
             </div>
+
             <div class="session-box">
-              <span>Đã học: <strong style="color:#4f46e5;">${s.SoBuoi || 0} buổi</strong></span>
-              <span class="sub">${vnd(s.DonGia)}/buổi</span>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Số buổi: <strong style="color:#4f46e5; font-size:15px;">${count} buổi</strong></span>
+                <span class="sub">${vnd(price)}/buổi</span>
+              </div>
+
+              ${selectedMonth !== 'ALL' ? buildMiniCalendar(s.ID, selectedMonth, attendedSet) : ''}
+
+              <div class="date-list">
+                ${monthDates.length
+                  ? monthDates.map(d => `<span class="date-chip">📅 ${d.slice(0,5)}</span>`).join('')
+                  : '<span class="sub" style="font-size:11px;">Chưa có buổi học nào trong mục này</span>'}
+              </div>
             </div>
+
             <div class="actions">
-              ${s.LinkTaiLieu ? `<a href="${s.LinkTaiLieu}" target="_blank" style="font-size:13px; color:#d97706; font-weight:600; text-decoration:none;">📎 Mở tài liệu</a>` : '<span class="sub">Chưa có tài liệu</span>'}
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${s.LinkTaiLieu ? `<a href="${s.LinkTaiLieu}" target="_blank" style="font-size:12px; color:#d97706; font-weight:600; text-decoration:none;">📎 Tài liệu</a>` : ''}
+                <button class="btn btn-amber btn-sm" onclick="copyReport('${s.ID}')">📋 Copy gửi PH</button>
+              </div>
               ${pin ? `
                 <div style="display:flex; gap:4px;">
-                  <button class="btn btn-light btn-sm" onclick="step('${s.ID}', -1)">-1</button>
-                  <button class="btn btn-primary btn-sm" onclick="step('${s.ID}', 1)">+1 buổi</button>
+                  <button class="btn btn-primary btn-sm" onclick="step('${s.ID}', 1)" title="Điểm danh hôm nay">+Hôm nay</button>
                   <button class="btn btn-light btn-sm" onclick="openEdit('${s.ID}')">Sửa</button>
                   <button class="btn btn-danger btn-sm" onclick="del('${s.ID}')">Xóa</button>
                 </div>` : ''}
             </div>
           </div>`;
       }).join('');
+
+      document.getElementById('totalMoney').textContent = vnd(grandTotal);
+    }
+
+    function copyReport(id) {
+      const s = students.find(x => String(x.ID) === String(id));
+      if (!s) return;
+      const selectedMonth = document.getElementById('monthSelect').value;
+      const allDates = parseDates(s.LichSuNgay);
+      const monthDates = selectedMonth === 'ALL'
+        ? allDates
+        : allDates.filter(d => d.endsWith('/' + selectedMonth));
+      const count = monthDates.length;
+      const price = Number(s.DonGia) || 0;
+      const total = count * price;
+
+      const title = selectedMonth === 'ALL' ? 'Tổng hợp' : `Tháng ${selectedMonth}`;
+      const dateStr = monthDates.length ? monthDates.map(d => d.slice(0,5)).join(', ') : 'Chưa có';
+      const linkStr = s.LinkTaiLieu ? `\n📎 Tài liệu học tập: ${s.LinkTaiLieu}` : '';
+
+      const msg = `📚 THÔNG BÁO LỊCH HỌC & HỌC PHÍ (${title})\n`
+        + `- Học sinh: ${s.TenHocSinh} (${s.Lop || 'Lớp học'})\n`
+        + `- Các ngày đã học: ${dateStr}\n`
+        + `- Tổng số buổi: ${count} buổi x ${vnd(price)} = ${vnd(total)}`
+        + linkStr;
+
+      navigator.clipboard.writeText(msg).then(() => {
+        alert('✅ Đã copy phiếu báo cáo của ' + s.TenHocSinh + '! Bạn chỉ cần mở Zalo và bấm Dán (Paste) gửi phụ huynh.');
+      });
     }
 
     function toggleTeacher() {
@@ -178,6 +306,7 @@
         document.getElementById('authBtn').textContent = '🔒 Chế độ Giáo viên';
         document.getElementById('modeText').textContent = 'Chế độ Phụ huynh / Học sinh (Chỉ xem)';
         hide('teacherBar');
+        hide('teacherHint');
         render();
       } else {
         document.getElementById('pinInput').value = '';
@@ -193,6 +322,7 @@
       document.getElementById('authBtn').textContent = '🔓 Thoát GV';
       document.getElementById('modeText').textContent = 'Đang bật Chế độ Giáo viên (Có thể chỉnh sửa)';
       show('teacherBar');
+      show('teacherHint');
       render();
     }
 
@@ -214,14 +344,14 @@
     }
 
     const step = (id, d) => post({ action: 'update', ID: id, delta: d });
+    const toggleDay = (id, dateStr) => post({ action: 'toggleDate', ID: id, date: dateStr });
     const del = id => confirm('Xóa học sinh này?') && post({ action: 'delete', ID: id });
 
     function openAdd() {
       document.getElementById('formTitle').textContent = 'Thêm học sinh mới';
       document.getElementById('editId').value = '';
-      ['fName','fClass','fLink','fNote'].forEach(i => document.getElementById(i).value = '');
+      ['fName','fClass','fHistory','fLink','fNote'].forEach(i => document.getElementById(i).value = '');
       ['fName','fClass','fPrice'].forEach(i => document.getElementById(i).disabled = false);
-      document.getElementById('fSessions').value = 0;
       document.getElementById('fPrice').value = 150000;
       show('formModal');
     }
@@ -229,12 +359,12 @@
     function openEdit(id) {
       const s = students.find(x => String(x.ID) === String(id));
       if (!s) return;
-      document.getElementById('formTitle').textContent = 'Sửa buổi học & tài liệu';
+      document.getElementById('formTitle').textContent = 'Sửa thông tin & lịch học';
       document.getElementById('editId').value = s.ID;
       document.getElementById('fName').value = s.TenHocSinh;
       document.getElementById('fClass').value = s.Lop;
-      document.getElementById('fSessions').value = s.SoBuoi;
       document.getElementById('fPrice').value = s.DonGia;
+      document.getElementById('fHistory').value = s.LichSuNgay || '';
       document.getElementById('fLink').value = s.LinkTaiLieu || '';
       document.getElementById('fNote').value = s.GhiChu || '';
       ['fName','fClass','fPrice'].forEach(i => document.getElementById(i).disabled = true);
@@ -248,8 +378,8 @@
         ID: id,
         TenHocSinh: document.getElementById('fName').value.trim(),
         Lop: document.getElementById('fClass').value.trim(),
-        SoBuoi: Number(document.getElementById('fSessions').value) || 0,
         DonGia: Number(document.getElementById('fPrice').value) || 0,
+        LichSuNgay: document.getElementById('fHistory').value.trim(),
         LinkTaiLieu: document.getElementById('fLink').value.trim(),
         GhiChu: document.getElementById('fNote').value.trim()
       };
@@ -257,7 +387,8 @@
       if (await post(body)) hide('formModal');
     }
 
+    initMonths();
     loadData();
   </script>
 </body>
-</html>
+</html> 
