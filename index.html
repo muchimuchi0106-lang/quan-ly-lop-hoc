@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý lớp dạy học</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+<header class="bg-indigo-600 text-white sticky top-0 z-20 shadow">
+  <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div>
+      <h1 class="font-bold text-lg leading-tight">📚 Lớp học của cô/thầy</h1>
+      <p id="modeLabel" class="text-xs text-indigo-100">Chế độ Phụ huynh/Học sinh</p>
+    </div>
+    <div class="flex gap-2">
+      <button id="btnRefresh" class="bg-indigo-500 hover:bg-indigo-400 px-3 py-2 rounded-lg text-sm">⟳</button>
+      <button id="btnMode" class="bg-white text-indigo-700 font-semibold px-3 py-2 rounded-lg text-sm">🔒 Chế độ Giáo viên</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-4 space-y-4">
+  <section class="grid grid-cols-2 gap-3">
+    <div class="bg-white rounded-2xl p-4 shadow-sm">
+      <p class="text-xs text-slate-500">Tổng số học sinh</p>
+      <p id="totalStudents" class="text-2xl font-bold">0</p>
+    </div>
+    <div class="bg-white rounded-2xl p-4 shadow-sm">
+      <p class="text-xs text-slate-500">Tổng doanh thu</p>
+      <p id="totalRevenue" class="text-2xl font-bold text-emerald-600">0 ₫</p>
+    </div>
+  </section>
+
+  <div id="teacherBar" class="hidden">
+    <button id="btnAdd" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl">＋ Thêm học sinh mới</button>
+  </div>
+
+  <div id="status" class="text-center text-sm text-slate-500 py-6">Đang tải dữ liệu...</div>
+  <div id="list" class="space-y-5"></div>
+</main>
+
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-sm px-4 py-2 rounded-full hidden z-50"></div>
+
+<!-- Modal dùng chung -->
+<div id="modal" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center z-40 p-0 sm:p-4">
+  <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
+    <h2 id="modalTitle" class="font-bold text-lg mb-3"></h2>
+    <form id="modalForm" class="space-y-3"></form>
+    <div class="flex gap-2 mt-4">
+      <button id="modalCancel" type="button" class="flex-1 bg-slate-200 py-2.5 rounded-xl font-medium">Hủy</button>
+      <button id="modalOk" type="button" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl font-medium">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'DÁN_LINK_VÀO_ĐÂY';
+
+let students = [];
+let teacherMode = false;
+let currentPin = '';
+
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(n) || 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+async function apiGet() {
+  const res = await fetch(API_URL);
+  return res.json();
+}
+
+async function apiPost(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ pin: currentPin, ...payload })
+  });
+  return res.json();
+}
+
+async function load() {
+  if (API_URL.includes('DÁN_LINK')) {
+    $('status').textContent = '⚠️ Hãy dán URL Web App vào biến API_URL ở đầu thẻ <script>.';
+    return;
+  }
+  $('status').textContent = 'Đang tải dữ liệu...';
+  $('status').classList.remove('hidden');
+  try {
+    const r = await apiGet();
+    if (!r.success) throw new Error(r.error);
+    students = r.data;
+    $('status').classList.add('hidden');
+    render();
+  } catch (e) {
+    $('status').textContent = '❌ Không tải được dữ liệu: ' + e.message;
+  }
+}
+
+function render() {
+  const groups = {};
+  let total = 0;
+  students.forEach(s => {
+    const lop = s.Lop || 'Chưa xếp lớp';
+    (groups[lop] = groups[lop] || []).push(s);
+    total += (Number(s.SoBuoi) || 0) * (Number(s.DonGia) || 0);
+  });
+  $('totalStudents').textContent = students.length;
+  $('totalRevenue').textContent = fmt(total);
+
+  const html = Object.keys(groups).sort().map(lop => {
+    const sub = groups[lop].reduce((a, s) => a + (Number(s.SoBuoi)||0) * (Number(s.DonGia)||0), 0);
+    return `
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-bold text-indigo-700">Lớp ${esc(lop)} <span class="text-slate-400 font-normal text-sm">(${groups[lop].length} HS)</span></h2>
+        <span class="text-sm font-semibold text-emerald-600">${fmt(sub)}</span>
+      </div>
+      <div class="space-y-3">${groups[lop].map(card).join('')}</div>
+    </section>`;
+  }).join('');
+  $('list').innerHTML = html || '<p class="text-center text-slate-400 py-8">Chưa có học sinh nào.</p>';
+}
+
+function card(s) {
+  const thanhTien = (Number(s.SoBuoi) || 0) * (Number(s.DonGia) || 0);
+  const id = esc(s.ID);
+  const hasLink = s.LinkTaiLieu && String(s.LinkTaiLieu).trim();
+  const docBtn = hasLink
+    ? `<a href="${esc(s.LinkTaiLieu)}" target="_blank" rel="noopener" class="flex-1 text-center bg-indigo-600 text-white text-sm font-medium py-2 rounded-lg">📎 Xem tài liệu</a>`
+    : `<span class="flex-1 text-center bg-slate-100 text-slate-400 text-sm py-2 rounded-lg">Chưa có tài liệu</span>`;
+
+  const teacherTools = teacherMode ? `
+    <div class="flex gap-2 mt-2 pt-2 border-t">
+      <button onclick="changeSession('${id}',-1)" class="flex-1 bg-amber-100 text-amber-800 font-semibold py-2 rounded-lg">− 1 buổi</button>
+      <button onclick="changeSession('${id}',1)" class="flex-1 bg-emerald-100 text-emerald-800 font-semibold py-2 rounded-lg">+ 1 buổi</button>
+      <button onclick="editLink('${id}')" class="bg-slate-100 px-3 rounded-lg" title="Sửa tài liệu">✏️</button>
+      <button onclick="delStudent('${id}')" class="bg-red-50 text-red-600 px-3 rounded-lg" title="Xóa">🗑</button>
+    </div>` : '';
+
+  return `
+  <div class="bg-white rounded-2xl p-4 shadow-sm">
+    <div class="flex justify-between items-start gap-2">
+      <div>
+        <p class="font-semibold text-base">${esc(s.TenHocSinh)}</p>
+        ${s.GhiChu ? `<p class="text-xs text-slate-500 mt-0.5">📝 ${esc(s.GhiChu)}</p>` : ''}
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-slate-500">Thành tiền</p>
+        <p class="font-bold text-emerald-600">${fmt(thanhTien)}</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-3 text-sm">
+      <div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Số buổi</span><br><b class="text-lg">${Number(s.SoBuoi) || 0}</b></div>
+      <div class="bg-slate-50 rounded-lg p-2"><span class="text-slate-500">Đơn giá</span><br><b>${fmt(s.DonGia)}</b></div>
+    </div>
+    <div class="flex gap-2 mt-3">${docBtn}</div>
+    ${teacherTools}
+  </div>`;
+}
+
+/* ---------- Modal ---------- */
+let modalHandler = null;
+function openModal(title, fieldsHtml, onOk) {
+  $('modalTitle').textContent = title;
+  $('modalForm').innerHTML = fieldsHtml;
+  modalHandler = onOk;
+  $('modal').classList.remove('hidden');
+  $('modal').classList.add('flex');
+  const first = $('modalForm').querySelector('input');
+  if (first) setTimeout(() => first.focus(), 50);
+}
+function closeModal() {
+  $('modal').classList.add('hidden');
+  $('modal').classList.remove('flex');
+  modalHandler = null;
+}
+const inputCls = 'w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400';
+const field = (name, label, type = 'text', value = '', ph = '') =>
+  `<label class="block text-sm font-medium">${label}
+     <input name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(ph)}" class="${inputCls} mt-1 font-normal"></label>`;
+
+$('modalCancel').onclick = closeModal;
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+$('modalForm').addEventListener('submit', e => { e.preventDefault(); $('modalOk').click(); });
+$('modalOk').onclick = async () => {
+  if (!modalHandler) return;
+  const data = Object.fromEntries(new FormData($('modalForm')).entries());
+  $('modalOk').disabled = true;
+  try { await modalHandler(data); } finally { $('modalOk').disabled = false; }
+};
+
+/* ---------- Chế độ giáo viên ---------- */
+function setTeacherMode(on) {
+  teacherMode = on;
+  if (!on) currentPin = '';
+  $('teacherBar').classList.toggle('hidden', !on);
+  $('modeLabel').textContent = on ? 'Chế độ Giáo viên' : 'Chế độ Phụ huynh/Học sinh';
+  $('btnMode').textContent = on ? '👨‍🏫 Thoát chế độ GV' : '🔒 Chế độ Giáo viên';
+  render();
+}
+
+$('btnMode').onclick = () => {
+  if (teacherMode) return setTeacherMode(false);
+  openModal('Nhập mã PIN giáo viên',
+    field('pin', 'Mã PIN', 'password', '', '••••'),
+    async d => {
+      currentPin = d.pin || '';
+      try {
+        // "ping" không tồn tại: server chỉ báo "Sai mã PIN" nếu PIN sai
+        const r = await apiPost({ action: 'ping' });
+        if (r.error === 'Sai mã PIN') { currentPin = ''; return toast('❌ Sai mã PIN'); }
+        closeModal(); setTeacherMode(true); toast('✅ Đã vào chế độ Giáo viên');
+      } catch (e) { currentPin = ''; toast('Lỗi kết nối: ' + e.message); }
+    });
+};
+
+/* ---------- Hành động ---------- */
+async function doAction(payload, okMsg) {
+  try {
+    const r = await apiPost(payload);
+    if (!r.success) {
+      if (r.error === 'Sai mã PIN') setTeacherMode(false);
+      return toast('❌ ' + r.error), false;
+    }
+    toast('✅ ' + okMsg);
+    await load();
+    return true;
+  } catch (e) { toast('Lỗi kết nối: ' + e.message); return false; }
+}
+
+async function changeSession(id, delta) {
+  const s = students.find(x => String(x.ID) === String(id));
+  if (s) { s.SoBuoi = Math.max(0, (Number(s.SoBuoi) || 0) + delta); render(); } // cập nhật tạm cho mượt
+  await doAction({ action: 'update', ID: id, delta }, delta > 0 ? 'Đã +1 buổi' : 'Đã -1 buổi');
+}
+
+function editLink(id) {
+  const s = students.find(x => String(x.ID) === String(id));
+  openModal('Sửa link tài liệu – ' + s.TenHocSinh,
+    field('LinkTaiLieu', 'Link Google Drive / bài tập', 'url', s.LinkTaiLieu || '', 'https://drive.google.com/...'),
+    async d => { if (await doAction({ action: 'update', ID: id, LinkTaiLieu: d.LinkTaiLieu.trim() }, 'Đã lưu link')) closeModal(); });
+}
+
+function delStudent(id) {
+  const s = students.find(x => String(x.ID) === String(id));
+  if (!confirm('Xóa học sinh "' + s.TenHocSinh + '"?')) return;
+  doAction({ action: 'delete', ID: id }, 'Đã xóa');
+}
+
+$('btnAdd').onclick = () => {
+  openModal('Thêm học sinh mới',
+    field('TenHocSinh', 'Tên học sinh') +
+    field('Lop', 'Lớp', 'text', '', 'VD: 3A') +
+    field('SoBuoi', 'Số buổi', 'number', '0') +
+    field('DonGia', 'Đơn giá (VND/buổi)', 'number', '150000') +
+    field('LinkTaiLieu', 'Link tài liệu', 'url') +
+    field('GhiChu', 'Ghi chú'),
+    async d => {
+      if (!d.TenHocSinh.trim()) return toast('Vui lòng nhập tên học sinh');
+      if (await doAction({ action: 'add', ...d, TenHocSinh: d.TenHocSinh.trim() }, 'Đã thêm học sinh')) closeModal();
+    });
+};
+
+$('btnRefresh').onclick = load;
+load();
+</script>
+</body>
+</html>
